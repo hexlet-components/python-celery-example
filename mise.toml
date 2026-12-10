@@ -1,0 +1,31 @@
+[tools]
+betterleaks = "latest"
+hk = "2"
+jactionlint = "latest"
+lychee = "latest"
+node = "26"
+"npm:@commitlint/cli" = "latest"
+"npm:@commitlint/config-conventional" = "latest"
+osv-scanner = "latest"
+pkl = "latest"
+rumdl = "latest"
+typos = "latest"
+uv = "latest"
+
+# Задачи проекта живут здесь, Makefile только проксирует make <задача> в mise run.
+[tasks.setup]
+description = "Поставить зависимости и git-хуки"
+run = ["uv sync", "hk install"]
+
+# Скрипт поднимает Redis в Docker на свободном порту и исполнитель Celery.
+[tasks.test]
+description = "Доставка отчёта через очередь, нужен Docker"
+run = "uv run scripts/test.sh"
+
+[tasks.check]
+description = "Все проверки, тот же набор, что гоняет CI"
+run = "hk check --all"
+
+[tasks.fix]
+description = "Применить автоисправления"
+run = "hk fix --all"

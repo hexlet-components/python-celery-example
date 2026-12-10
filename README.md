@@ -1,17 +1,38 @@
+<div align="center">
+
+<a href="https://hexlet.io/?utm_source=github&utm_medium=link&utm_campaign=python-celery-example">
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Hexlet/brand-assets/master/images/svg/hexlet_wordmark_white_rus.svg">
+        <img src="https://raw.githubusercontent.com/Hexlet/brand-assets/master/images/svg/hexlet_wordmark_primary_rus.svg" alt="Хекслет" height="64">
+    </picture>
+</a>
+
 # Отчёты на Celery
 
-В первом примере скрипт отправляет номер заявки через Redis. Исполнитель получает сообщение и сохраняет отчёт. В каталоге _web_ ту же работу заказывает пользователь через форму Django. Команды рассчитаны на Python 3.12 и терминал macOS или Linux.
+[![CI](https://github.com/hexlet-components/python-celery-example/actions/workflows/main.yml/badge.svg)](https://github.com/hexlet-components/python-celery-example/actions/workflows/main.yml)
+[![Check](https://github.com/hexlet-components/python-celery-example/actions/workflows/check.yml/badge.svg)](https://github.com/hexlet-components/python-celery-example/actions/workflows/check.yml)
+
+</div>
+
+Проект создаёт и поддерживает команда [Хекслета](https://hexlet.io/?utm_source=github&utm_medium=link&utm_campaign=python-celery-example), образовательного проекта.
+
+Здесь собраны примеры к курсу Хекслета о фоновых задачах на Celery. В первом примере скрипт отправляет номер заявки через Redis, а исполнитель получает сообщение и сохраняет отчёт. В каталоге _web_ ту же работу заказывает пользователь через форму Django. Остальные каталоги содержат версии сервиса к отдельным урокам курса.
 
 ## Подготовка
 
-Из каталога репозитория создайте окружение и запустите Redis.
+Для запуска понадобятся терминал macOS или Linux, [uv](https://docs.astral.sh/uv/getting-started/installation/) и Docker. Python 3.14 uv сам поставит по файлу _.python-version_.
+
+Склонируйте репозиторий, установите зависимости и запустите Redis.
 
 ```bash
-python3 -m venv .venv
+git clone https://github.com/hexlet-components/python-celery-example.git
+cd python-celery-example
+uv sync
 source .venv/bin/activate
-python -m pip install -r requirements.txt
 docker run --rm -d --name celery-redis -p 127.0.0.1:6379:6379 redis:7-alpine
 ```
+
+Команда `uv sync` создаёт окружение в каталоге _.venv_ и ставит в него Celery, Django и pytest. После активации окружения команды `celery` и `python` из уроков работают без префикса `uv run`. В каждом новом терминале окружение активируется заново командой `source .venv/bin/activate` из каталога репозитория.
 
 ## Отчёт из скрипта
 
@@ -25,10 +46,10 @@ celery -A tasks worker --loglevel=INFO --pool=solo
 
 ```bash
 source .venv/bin/activate
-python -c 'from tasks import build_report; print(build_report.delay(42).id)'
+python send.py
 ```
 
-Сверьте напечатанный идентификатор с записью об успешном выполнении в первом терминале и откройте _reports/42.txt_. Перед переходом к веб-приложению остановите исполнитель сочетанием Ctrl+C.
+Скрипт напечатает идентификатор задачи. Найдите его в первом терминале рядом с записью об успешном выполнении и откройте _reports/42.txt_. Перед переходом к веб-приложению остановите исполнитель сочетанием Ctrl+C.
 
 ## Заявка через Django
 
@@ -49,11 +70,11 @@ python manage.py runserver
 
 Откройте [форму заявки](http://127.0.0.1:8000/) и нажмите «Подготовить отчёт». Браузер покажет номер заявки в поле `request_id`. После выполнения задачи откройте файл с этим номером в _web/output/reports/_.
 
-Остановите сервер и исполнитель сочетанием Ctrl+C в каждом терминале. Завершите работу Redis командой `docker stop celery-redis`.
+Остановите сервер и исполнитель сочетанием Ctrl+C в каждом терминале. Redis завершается командой `docker stop celery-redis`.
 
 ## Примеры к урокам
 
-Каждый каталог содержит отдельную версию сервиса. Для опыта остановите исполнитель предыдущего урока, перейдите в нужный каталог в обоих терминалах и выполните команды из урока. При переходе к следующей теме сохраните Redis запущенным.
+Каждый каталог содержит отдельную версию сервиса. Для опыта остановите исполнитель предыдущего урока, перейдите в нужный каталог в обоих терминалах и выполните команды из урока. Окружение из _.venv_ подходит всем каталогам, а Redis между темами останавливать не нужно.
 
 | Каталог | Что проверить |
 | --- | --- |
@@ -63,16 +84,23 @@ python manage.py runserver
 | [routing](lessons/routing/) | Разделить подготовку отчёта и короткую проверку по разным очередям |
 | [beat](lessons/beat/) | Добавить расписание к задаче обновления отчёта |
 | [observability](lessons/observability/) | Найти расхождение между маршрутом и подпиской исполнителя |
-| [testing](lessons/testing/) | С установленным pytest проверить функцию и прохождение задачи через очередь |
+| [testing](lessons/testing/) | Проверить функцию и прохождение задачи через очередь |
 | [production](lessons/production/) | Проверить, какая версия исполнителя обработала каждую заявку |
 
 ## Проверка доставки
 
-В активированном окружении установите pytest и запустите проверку из каталога репозитория. Для неё нужен Docker.
+Скрипт _scripts/test.sh_ запускает отдельный Redis в Docker на свободном порту и исполнитель Celery, поэтому учебный Redis ему не мешает. Запустите его из каталога репозитория в активированном окружении.
 
 ```bash
-python -m pip install pytest
 scripts/test.sh
 ```
 
-Скрипт запускает отдельный Redis на свободном порту и исполнитель Celery. Один тест проверяет текст отчёта, второй отправляет задачу через очередь и читает созданный файл. После прогона скрипт останавливает исполнитель и удаляет контейнер.
+Один тест сверяет текст отчёта, второй отправляет задачу через очередь и читает созданный файл. После прогона скрипт останавливает исполнитель и удаляет контейнер.
+
+## Проверки и разработка
+
+Инструменты разработки закреплены в _mise.toml_. После `mise install` команда `make setup` ставит зависимости и git-хуки. `make check` гоняет тот же набор проверок, что CI. В него входят ruff, ty, разметка, опечатки, ссылки, workflows и уязвимости зависимостей. `make test` запускает проверку доставки, `make fix` применяет автоисправления.
+
+## Лицензия
+
+MIT.
