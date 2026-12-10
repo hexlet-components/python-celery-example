@@ -20,16 +20,27 @@
 
 ## Подготовка
 
-Для запуска понадобятся терминал macOS или Linux, [uv](https://docs.astral.sh/uv/getting-started/installation/) и Docker. Python 3.14 uv сам поставит по файлу _.python-version_.
+Для запуска понадобятся терминал macOS или Linux, [uv](https://docs.astral.sh/uv/getting-started/installation/) и Redis на стандартном порту 6379. Python 3.14 uv сам поставит по файлу _.python-version_.
 
-Склонируйте репозиторий, установите зависимости и запустите Redis.
+Склонируйте репозиторий и установите зависимости.
 
 ```bash
 git clone https://github.com/hexlet-components/python-celery-example.git
 cd python-celery-example
 uv sync
 source .venv/bin/activate
+```
+
+Redis ставится по [инструкции](https://github.com/Hexlet/ru-instructions/blob/main/redis.md). Если у вас есть Docker, Redis можно запустить в контейнере.
+
+```bash
 docker run --rm -d --name celery-redis -p 127.0.0.1:6379:6379 redis:7-alpine
+```
+
+Брокер отвечает `True` на проверку из окружения проекта.
+
+```bash
+python -c 'from redis import Redis; print(Redis().ping())'
 ```
 
 Команда `uv sync` создаёт окружение в каталоге _.venv_ и ставит в него Celery, Django и pytest. После активации окружения команды `celery` и `python` из уроков работают без префикса `uv run`. В каждом новом терминале окружение активируется заново командой `source .venv/bin/activate` из каталога репозитория.
@@ -70,7 +81,7 @@ python manage.py runserver
 
 Откройте [форму заявки](http://127.0.0.1:8000/) и нажмите «Подготовить отчёт». Браузер покажет номер заявки в поле `request_id`. После выполнения задачи откройте файл с этим номером в _web/output/reports/_.
 
-Остановите сервер и исполнитель сочетанием Ctrl+C в каждом терминале. Redis завершается командой `docker stop celery-redis`.
+Остановите сервер и исполнитель сочетанием Ctrl+C в каждом терминале. Redis в контейнере завершается командой `docker stop celery-redis`.
 
 ## Примеры к урокам
 
@@ -89,7 +100,7 @@ python manage.py runserver
 
 ## Проверка доставки
 
-Скрипт _scripts/test.sh_ запускает отдельный Redis в Docker на свободном порту и исполнитель Celery, поэтому учебный Redis ему не мешает. Запустите его из каталога репозитория в активированном окружении.
+Для проверки нужен Docker. Скрипт _scripts/test.sh_ запускает в нём отдельный Redis на свободном порту и исполнитель Celery, поэтому учебный Redis ему не мешает. Запустите его из каталога репозитория в активированном окружении.
 
 ```bash
 scripts/test.sh
