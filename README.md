@@ -31,13 +31,25 @@ uv sync
 source .venv/bin/activate
 ```
 
-Redis ставится по [инструкции](https://github.com/Hexlet/ru-instructions/blob/main/redis.md). Если у вас есть Docker, Redis можно запустить в контейнере.
+Redis можно запустить на компьютере или в Docker, примеры работают с любым из двух способов.
+
+### Redis на компьютере
+
+Установите и запустите Redis по [инструкции](https://github.com/Hexlet/ru-instructions/blob/main/redis.md).
+
+### Redis в Docker
+
+Файл _compose.yaml_ описывает контейнер с Redis, который публикует порт 6379 только для вашего компьютера. Запустите его из каталога репозитория.
 
 ```bash
-docker run --rm -d --name celery-redis -p 127.0.0.1:6379:6379 redis:7-alpine
+docker compose up -d --wait
 ```
 
-Брокер отвечает `True` на проверку из окружения проекта.
+Ключ `--wait` дожидается, пока Redis начнёт отвечать. Команда `docker compose stop` останавливает контейнер, а `docker compose down` удаляет его вместе с данными очередей.
+
+### Проверка
+
+При любом способе брокер отвечает `True` на проверку из окружения проекта.
 
 ```bash
 python -c 'from redis import Redis; print(Redis().ping())'
@@ -81,7 +93,7 @@ python manage.py runserver
 
 Откройте [форму заявки](http://127.0.0.1:8000/) и нажмите «Подготовить отчёт». Браузер покажет номер заявки в поле `request_id`. После выполнения задачи откройте файл с этим номером в _web/output/reports/_.
 
-Остановите сервер и исполнитель сочетанием Ctrl+C в каждом терминале. Redis в контейнере завершается командой `docker stop celery-redis`.
+Остановите сервер и исполнитель сочетанием Ctrl+C в каждом терминале. Redis в Docker останавливается командой `docker compose stop`.
 
 ## Примеры к урокам
 
